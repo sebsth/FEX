@@ -12,6 +12,7 @@
 #include <FEXCore/Core/SignalDelegator.h>
 #include <FEXCore/Core/X86Enums.h>
 #include <FEXCore/Debug/InternalThreadState.h>
+#include <FEXCore/fextl/fmt.h>
 #include <FEXCore/HLE/SyscallHandler.h>
 #include <FEXCore/Utils/Event.h>
 #include <FEXCore/Utils/LogManager.h>
@@ -398,51 +399,6 @@ void Dispatcher::EmitDispatcher() {
   }
 
   {
-    // Guest SIGILL handler
-    // Needs to be distinct from the SignalHandlerReturnAddress
-    GuestSignal_SIGILL = GetCursorAddress<uint64_t>();
-
-    SpillStaticRegs(TMP1);
-
-    hlt(0);
-  }
-
-  {
-    // Guest SIGTRAP handler
-    // Needs to be distinct from the SignalHandlerReturnAddress
-    GuestSignal_SIGTRAP = GetCursorAddress<uint64_t>();
-
-    SpillStaticRegs(TMP1);
-
-    brk(0);
-  }
-
-  ARMEmitter::BackwardLabel GuestSIGSEGVLabelPostSpill;
-  {
-    // Guest Overflow handler
-    // Needs to be distinct from the SignalHandlerReturnAddress
-    GuestSignal_SIGSEGV = GetCursorAddress<uint64_t>();
-
-    SpillStaticRegs(TMP1);
-
-    (void)Bind(&GuestSIGSEGVLabelPostSpill);
-
-    // hlt/udf = SIGILL
-    // brk = SIGTRAP
-    // ??? = SIGSEGV
-    // Force a SIGSEGV by loading zero
-    if (CTX->ExitOnHLTEnabled()) {
-      ldr(ARMEmitter::XReg::x0, STATE_PTR(CpuStateFrame, ReturningStackLocation));
-      add(ARMEmitter::Size::i64Bit, ARMEmitter::Reg::rsp, ARMEmitter::Reg::r0, 0);
-      PopCalleeSavedRegisters();
-      ret();
-    } else {
-      LoadConstant(ARMEmitter::Size::i64Bit, ARMEmitter::Reg::r1, 0);
-      ldr(ARMEmitter::XReg::x1, ARMEmitter::Reg::r1);
-    }
-  }
-
-  {
     // Faultless synchronous signal.
     // Some games abuse SIGILL/SIGTRAP/SIGSEGV heavily and the fault overhead is visible.
     // Instead of double faulting, clean up state and jump to the frontend to handle this.
@@ -541,6 +497,13 @@ void Dispatcher::EmitDispatcher() {
     // L1 lookup after syscall. Mirrors the implementation in `ExitFunction`.
     // Most syscall instructions just return to the following RIP, so it is highly likely to be in the L1 in tight loops.
     ldr(TMP3, STATE_PTR(CpuStateFrame, State.rip));
+
+    // TF may be set: a single-stepped SYSCALL or CPUID. An L1 hit would jump into a block compiled without the
+    // per-instruction single-step trap, and the trap would only be raised at the next dispatcher entry, instructions
+    // later. The loop top checks TF and compiles single-step blocks.
+    ldrb(TMP1, STATE_PTR(CpuStateFrame, State.flags[X86State::RFLAG_TF_RAW_LOC]));
+    (void)cbnz(ARMEmitter::Size::i32Bit, TMP1, &LoopTop);
+
     ldp<ARMEmitter::IndexType::OFFSET>(TMP1, TMP2, STATE, offsetof(FEXCore::Core::CpuStateFrame, State.L1Pointer));
 
     if (rip_offset) {
@@ -674,7 +637,8 @@ void Dispatcher::EmitDispatcher() {
     ldr(TMP2, STATE_PTR(CpuStateFrame, State.rip));
     str(TMP2, STATE, offsetof(FEXCore::Core::CpuStateFrame, SynchronousFaultData) + 8);
 
-    (void)b(&GuestSIGSEGVLabelPostSpill);
+    ldr(TMP1, STATE, offsetof(FEXCore::Core::CpuStateFrame, Pointers.GuestSignal_SynchronousFault));
+    br(TMP1);
   }
 
   {
@@ -2777,9 +2741,6 @@ void Dispatcher::InitThreadPointers(FEXCore::Core::InternalThreadState* Thread) 
     Ptrs.ThreadDispatchSyscallHandler = ThreadDispatchSyscallHandler;
     Ptrs.ThreadDispatchCPUIDHandler = ThreadDispatchCPUIDHandler;
     Ptrs.ThreadDispatchRemoveCodeEntry = ThreadDispatchRemoveCodeEntry;
-    Ptrs.GuestSignal_SIGILL = GuestSignal_SIGILL;
-    Ptrs.GuestSignal_SIGTRAP = GuestSignal_SIGTRAP;
-    Ptrs.GuestSignal_SIGSEGV = GuestSignal_SIGSEGV;
     Ptrs.GuestSignal_SynchronousFault = GuestSignal_SynchronousFault;
     Ptrs.SignalReturnHandler = SignalHandlerReturnAddress;
     Ptrs.SignalReturnHandlerRT = SignalHandlerReturnAddressRT;
