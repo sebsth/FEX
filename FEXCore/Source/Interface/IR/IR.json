@@ -930,6 +930,32 @@
           "Size == FEXCore::IR::OpSize::i8Bit || Size == FEXCore::IR::OpSize::i16Bit || Size == FEXCore::IR::OpSize::i32Bit || Size == FEXCore::IR::OpSize::i64Bit"
         ]
       },
+      "GPR = AtomicFetchCmpCondAdd OpSize:#Size, CondClass:$Cond, GPR:$Addr, GPR:$Threshold, GPR:$Addend": {
+        "HasSideEffects": true,
+        "ImplicitFlagClobber": true,
+        "Desc": ["Atomic integer fetch and conditionally add",
+                 "Atomically fetches %Addr and conditionally adds %Value to the memory location",
+                 "The update only happens if comparing the current value in %Add to %Threshold using %Cond succeeds",
+                 "Dest is the value prior to operating on the value in memory"
+                ],
+        "DestSize": "Size",
+        "EmitValidation": [
+          "Size == FEXCore::IR::OpSize::i32Bit || Size == FEXCore::IR::OpSize::i64Bit"
+        ]
+      },
+      "GPR = AtomicFetchParityCondAdd OpSize:#Size, i1:$Inverted, GPR:$Addr, GPR:$Threshold, GPR:$Addend": {
+        "HasSideEffects": true,
+        "ImplicitFlagClobber": true,
+        "Desc": ["Atomic integer fetch and conditionally add",
+                 "Atomically fetches %Addr and conditionally adds %Value to the memory location",
+                 "The update only happens if comparing the current value in %Add to %Threshold using parity succeeds, inverted if %Inverted",
+                 "Dest is the value prior to operating on the value in memory"
+                ],
+        "DestSize": "Size",
+        "EmitValidation": [
+          "Size == FEXCore::IR::OpSize::i32Bit || Size == FEXCore::IR::OpSize::i64Bit"
+        ]
+      },
       "TelemetrySetValue GPR:$Value, u8:$TelemetryValueIndex": {
         "HasSideEffects": true,
         "Desc": ["Set Telemetry value if the passed in 32-bit value isn't zero.",
@@ -2063,7 +2089,7 @@
         "ElementSize": "ElementSize >> 1",
         "EmitValidation": [
           "ElementSize >= FEXCore::IR::OpSize::i16Bit && ElementSize <= FEXCore::IR::OpSize::i64Bit",
-          "BitShift > 0 && BitShift <= IR::OpSizeAsBits(ElementSize)"
+          "BitShift <= IR::OpSizeAsBits(ElementSize)"
         ]
       },
 
@@ -2119,12 +2145,40 @@
         "DestSize": "RegisterSize",
         "ElementSize": "ElementSize << 1"
       },
+      "FPR = VUSHLL OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Vector, u8:$BitShift{0}": {
+        "Desc": ["Zero extends elements from the source element size to the next size up"],
+        "DestSize": "RegisterSize",
+        "ElementSize": "ElementSize << 1"
+      },
+      "FPR = VUSHLL2 OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Vector, u8:$BitShift{0}": {
+        "Desc": ["Zero extends elements from the source element size to the next size up",
+                 "Source elements come from the upper half of the register"
+                ],
+        "DestSize": "RegisterSize",
+        "ElementSize": "ElementSize << 1"
+      },
       "FPR = VUXTL2 OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Vector": {
         "Desc": ["Zero extends elements from the source element size to the next size up",
                  "Source elements come from the upper half of the register"
                 ],
         "DestSize": "RegisterSize",
         "ElementSize": "ElementSize << 1"
+      },
+      "FPR = VUQXTN OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Vector": {
+        "TiedSource": 0,
+        "DestSize": "RegisterSize",
+        "ElementSize": "ElementSize >> 1"
+      },
+      "FPR = VUQXTN2 OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$VectorLower, FPR:$VectorUpper": {
+        "TiedSource": 0,
+        "DestSize": "RegisterSize",
+        "ElementSize": "ElementSize >> 1"
+      },
+      "FPR = VUQXTNPair OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$VectorLower, FPR:$VectorUpper": {
+        "Desc": ["Does both VUQXTN and VUQXTN2 in a combined operation."
+                ],
+        "DestSize": "RegisterSize",
+        "ElementSize": "ElementSize >> 1"
       },
       "FPR = VSQXTN OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Vector": {
         "TiedSource": 0,
@@ -2386,27 +2440,72 @@
         "DestSize": "RegisterSize",
         "ElementSize": "ElementSize << 1"
       },
-      "FPR = VUSDot OpSize:#RegisterSize, FPR:$Acc, FPR:$Vector1, FPR:$Vector2": {
-        "Desc": ["Unsigned by signed 8-bit dot product, accumulating four products in to each 32-bit element of Acc.",
+      "FPR = VUDot4 OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Acc, FPR:$Vector1, FPR:$Vector2": {
+        "Desc": ["Unsigned 8- or 16-bit dot product, accumulating four products into each 32- or 64-bit element of Acc.",
+                 "Requires FEAT_DotProd for 8->32 version or FEAT_SVE for 16->64 version."
+                ],
+        "DestSize": "RegisterSize",
+        "ElementSize": "ElementSize",
+        "TiedSource": 0,
+        "EmitValidation": [
+          "RegisterSize == FEXCore::IR::OpSize::i128Bit || RegisterSize == FEXCore::IR::OpSize::i256Bit",
+          "ElementSize == FEXCore::IR::OpSize::i32Bit || ElementSize == FEXCore::IR::OpSize::i64Bit"
+        ]
+      },
+      "FPR = VUDot2 OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Acc, FPR:$Vector1, FPR:$Vector2": {
+        "Desc": ["Unsigned 8- or 16-bit dot product, accumulating two products into each 16- or 32-bit element of Acc.",
+                 "Requires FEAT_SVE2p1 for 16->32 version or FEAT_SVE2p3 for 8->16 version."
+                ],
+        "DestSize": "RegisterSize",
+        "ElementSize": "ElementSize",
+        "TiedSource": 0,
+        "EmitValidation": [
+          "RegisterSize == FEXCore::IR::OpSize::i128Bit || RegisterSize == FEXCore::IR::OpSize::i256Bit",
+          "ElementSize == FEXCore::IR::OpSize::i16Bit || ElementSize == FEXCore::IR::OpSize::i32Bit"
+        ]
+      },
+      "FPR = VUSDot4 OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Acc, FPR:$Vector1, FPR:$Vector2": {
+        "Desc": ["Unsigned by signed 8-bit dot product, accumulating four products into each 32-bit element of Acc.",
                  "Requires FEAT_I8MM."
                 ],
         "DestSize": "RegisterSize",
-        "ElementSize": "OpSize::i32Bit",
+        "ElementSize": "ElementSize",
         "TiedSource": 0,
         "EmitValidation": [
-          "RegisterSize == FEXCore::IR::OpSize::i128Bit || RegisterSize == FEXCore::IR::OpSize::i256Bit"
+          "RegisterSize == FEXCore::IR::OpSize::i128Bit || RegisterSize == FEXCore::IR::OpSize::i256Bit",
+          "ElementSize == FEXCore::IR::OpSize::i32Bit"
         ]
       },
-      "FPR = VSDot OpSize:#RegisterSize, FPR:$Acc, FPR:$Vector1, FPR:$Vector2": {
-        "Desc": ["Signed 8-bit dot product, accumulating four products in to each 32-bit element of Acc.",
-                 "Requires FEAT_DotProd."
+      "FPR = VSDot4 OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Acc, FPR:$Vector1, FPR:$Vector2": {
+        "Desc": ["Signed 8- or 16-bit dot product, accumulating four products into each 32- or 64-bit element of Acc.",
+                 "Requires FEAT_DotProd for 8->32 version or FEAT_SVE for 16->64 version."
                 ],
         "DestSize": "RegisterSize",
-        "ElementSize": "OpSize::i32Bit",
+        "ElementSize": "ElementSize",
         "TiedSource": 0,
         "EmitValidation": [
-          "RegisterSize == FEXCore::IR::OpSize::i128Bit || RegisterSize == FEXCore::IR::OpSize::i256Bit"
+          "RegisterSize == FEXCore::IR::OpSize::i128Bit || RegisterSize == FEXCore::IR::OpSize::i256Bit",
+          "ElementSize == FEXCore::IR::OpSize::i32Bit || ElementSize == FEXCore::IR::OpSize::i64Bit"
         ]
+      },
+      "FPR = VSDot2 OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Acc, FPR:$Vector1, FPR:$Vector2": {
+        "Desc": ["Signed 8- or 16-bit dot product, accumulating two products into each 16- or 32-bit element of Acc.",
+                 "Requires FEAT_SVE2p1 for 16->32 version or FEAT_SVE2p3 for 8->16 version."
+                ],
+        "DestSize": "RegisterSize",
+        "ElementSize": "ElementSize",
+        "TiedSource": 0,
+        "EmitValidation": [
+          "RegisterSize == FEXCore::IR::OpSize::i128Bit || RegisterSize == FEXCore::IR::OpSize::i256Bit",
+          "ElementSize == FEXCore::IR::OpSize::i16Bit || ElementSize == FEXCore::IR::OpSize::i32Bit"
+        ]
+      },
+      "FPR = VUAddLP OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Vector": {
+        "Desc": ["Unigned add long pairwise. Adds adjacent pairs of elements in to elements of twice the size.",
+                 "ElementSize is the source size"
+                ],
+        "DestSize": "RegisterSize",
+        "ElementSize": "ElementSize << 1"
       },
       "FPR = VSAddLP OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Vector": {
         "Desc": ["Signed add long pairwise. Adds adjacent pairs of elements in to elements of twice the size.",
@@ -2414,6 +2513,14 @@
                 ],
         "DestSize": "RegisterSize",
         "ElementSize": "ElementSize << 1"
+      },
+      "FPR = VUAdALP OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Acc, FPR:$Vector": {
+        "Desc": ["Unsigned add and accumulate long pairwise. Adds adjacent pairs of elements in to the elements of Acc, which are twice the size.",
+                 "ElementSize is the source size"
+                ],
+        "DestSize": "RegisterSize",
+        "ElementSize": "ElementSize << 1",
+        "TiedSource": 0
       },
       "FPR = VSAdALP OpSize:#RegisterSize, OpSize:#ElementSize, FPR:$Acc, FPR:$Vector": {
         "Desc": ["Signed add and accumulate long pairwise. Adds adjacent pairs of elements in to the elements of Acc, which are twice the size.",
@@ -2862,21 +2969,41 @@
         "TiedSource": 0
       },
       "FPR = VSha256U0 FPR:$Src1, FPR:$Src2": {
-        "Desc": ["Does vector scalar VSha256U0 instruction"],
+        "Desc": ["Does vector scalar SHA256SU0 instruction"],
         "DestSize": "FEXCore::IR::OpSize::i128Bit",
         "TiedSource": 0
       },
       "FPR = VSha256U1 FPR:$Src1, FPR:$Src2": {
-        "Desc": ["Does vector scalar VSha256U1 instruction"],
+        "Desc": ["Does vector scalar SHA256SU1 instruction"],
         "DestSize": "FEXCore::IR::OpSize::i128Bit"
       },
       "FPR = VSha256H FPR:$Src1, FPR:$Src2, FPR:$Src3": {
-        "Desc": ["Does vector scalar VSha256H instruction"],
+        "Desc": ["Does vector scalar SHA256H instruction"],
         "DestSize": "FEXCore::IR::OpSize::i128Bit",
         "TiedSource": 0
       },
       "FPR = VSha256H2 FPR:$Src1, FPR:$Src2, FPR:$Src3": {
-        "Desc": ["Does vector scalar VSha256H2 instruction"],
+        "Desc": ["Does vector scalar SHA256H2 instruction"],
+        "DestSize": "FEXCore::IR::OpSize::i128Bit",
+        "TiedSource": 0
+      },
+      "FPR = VSha512U0 FPR:$Src1, FPR:$Src2": {
+        "Desc": ["Does vector scalar SHA512SU0 instruction"],
+        "DestSize": "FEXCore::IR::OpSize::i128Bit",
+        "TiedSource": 0
+      },
+      "FPR = VSha512U1 FPR:$Src1, FPR:$Src2, FPR:$Src3": {
+        "Desc": ["Does vector scalar SHA512SU1 instruction"],
+        "DestSize": "FEXCore::IR::OpSize::i128Bit",
+        "TiedSource": 0
+      },
+      "FPR = VSha512H FPR:$Src1, FPR:$Src2, FPR:$Src3": {
+        "Desc": ["Does vector scalar SHA512H instruction"],
+        "DestSize": "FEXCore::IR::OpSize::i128Bit",
+        "TiedSource": 0
+      },
+      "FPR = VSha512H2 FPR:$Src1, FPR:$Src2, FPR:$Src3": {
+        "Desc": ["Does vector scalar SHA512H2 instruction"],
         "DestSize": "FEXCore::IR::OpSize::i128Bit",
         "TiedSource": 0
       },

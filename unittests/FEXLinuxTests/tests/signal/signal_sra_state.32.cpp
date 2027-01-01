@@ -17,6 +17,11 @@ __attribute__((aligned(16))) constexpr static uint32_t xmm_values[8][4] = {
   {0x00000061, 0x00000062, 0x00000063, 0x00000064}, {0x00000071, 0x00000072, 0x00000073, 0x00000074},
 };
 
+constexpr static uint32_t gpr_values[2] = {
+  0x89ABCDEFU,
+  0xFEDCBA98U,
+};
+
 // 4 GPR slots (2 used + 2 pad for 16-byte alignment) + 32 XMM slots
 static uint32_t results[4 + 32] __attribute__((aligned(16)));
 static volatile int alarm_fired = 0;
@@ -42,7 +47,7 @@ static void SignalHandler(int signal, siginfo_t* siginfo, void* context) {
 // live in SRA with a reload loop. SIGALRM fires asynchronously, the
 // handler modifies EIP, forcing FEX to spill and reload all register
 // state via SpillSRA. After returning, store all registers for comparison.
-__attribute__((nocf_check)) static void LoadRegsLoopAndStore() {
+__attribute__((nocf_check, naked, preserve_none)) static void LoadRegsLoopAndStore() {
   __asm volatile(R"(
     movaps xmm0, [%[v]]
     movaps xmm1, [%[v]+16]
@@ -54,8 +59,8 @@ __attribute__((nocf_check)) static void LoadRegsLoopAndStore() {
     movaps xmm7, [%[v]+112]
 
   .Lloop:
-    mov ecx, 0x89ABCDEF
-    mov edx, 0xFEDCBA98
+    mov ecx, [%[g]]
+    mov edx, [%[g] + 4]
 
     movaps xmm0, [%[v]]
     movaps xmm1, [%[v]+16]
@@ -84,8 +89,9 @@ __attribute__((nocf_check)) static void LoadRegsLoopAndStore() {
     movaps [%[res]+96], xmm5
     movaps [%[res]+112], xmm6
     movaps [%[res]+128], xmm7
-  )" ::[v] "r"(&xmm_values),
-                 [alarm] "m"(alarm_fired), [res] "r"(results), [test_ready] "m"(test_ready)
+    ret
+  )" ::[v] "i"(xmm_values),
+                 [g] "i"(gpr_values), [alarm] "m"(alarm_fired), [res] "i"(results), [test_ready] "m"(test_ready)
                  : "memory", "cc", "eax", "ecx", "edx");
 }
 

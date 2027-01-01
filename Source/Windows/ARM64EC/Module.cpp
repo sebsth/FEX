@@ -775,6 +775,7 @@ NTSTATUS ProcessInit() {
     auto HostFeatures =
       FEX::Windows::CPUFeatures::FetchHostFeatures(IsWine, FEXCore::HostFeatures::HostTypeEnum::Arm64ec, FEX::Windows::UnixLib::GetPID());
     CTX = FEXCore::Context::Context::CreateNewContext(HostFeatures);
+    CTX->SetCPUIDHostFeatures(FEX::Windows::FetchCPUFeatures().GetCPUIDFeatureRegisters());
   }
 
   CTX->SetSignalDelegator(SignalDelegator.get());
@@ -888,7 +889,6 @@ public:
 bool ResetToConsistentStateImpl(const ThreadCPUArea CPUArea, EXCEPTION_RECORD* Exception, CONTEXT* GuestContext, ARM64_NT_CONTEXT* NativeContext) {
   auto Thread = CPUArea.ThreadState();
   FEXCORE_PROFILE_ACCUMULATION(Thread, AccumulatedSignalTime);
-  LogMan::Msg::DFmt("Exception: Code: {:X} Address: {:X}", Exception->ExceptionCode, reinterpret_cast<uintptr_t>(Exception->ExceptionAddress));
 
   if (NativeContext->Pc == reinterpret_cast<uint64_t>(&ExitFunctionSuspendPoint)) {
     // A suspend interrupt can occur in ExitFunctionEC before InSimulation is unset and set SuspendDoorbell. If this
@@ -934,7 +934,6 @@ bool ResetToConsistentStateImpl(const ThreadCPUArea CPUArea, EXCEPTION_RECORD* E
 
   bool IsJIT = CTX->IsAddressInCodeBuffer(Thread, NativeContext->Pc);
   if (Exception->ExceptionCode == EXCEPTION_DATATYPE_MISALIGNMENT && Exception::HandleUnalignedAccess(CPUArea, *NativeContext, IsJIT)) {
-    LogMan::Msg::DFmt("Handled unaligned atomic: new pc: {:X}", NativeContext->Pc);
     return true;
   }
 
@@ -942,6 +941,8 @@ bool ResetToConsistentStateImpl(const ThreadCPUArea CPUArea, EXCEPTION_RECORD* E
     LogMan::Msg::DFmt("FEX: Forced assert");
     NtTerminateProcess(NtCurrentProcess(), 0x42);
   }
+
+  LogMan::Msg::DFmt("Exception: Code: {:X} Address: {:X}", Exception->ExceptionCode, reinterpret_cast<uintptr_t>(Exception->ExceptionAddress));
 
   if (!IsJIT && !IsDispatcherAddress(NativeContext->Pc)) {
     LogMan::Msg::DFmt("Passing through exception");
@@ -1298,7 +1299,7 @@ NTSTATUS ThreadInit() {
   }
 
   CPUArea.ThreadState() = Thread;
-  CPUArea.Area->SuspendDoorbell = reinterpret_cast<ULONG*>(&Thread->CurrentFrame->SuspendDoorbell);
+  CPUArea.Area->SuspendDoorbell = reinterpret_cast<ULONG*>(&Thread->InterruptFaultPage.InternalData.SuspendDoorbell);
   return STATUS_SUCCESS;
 }
 

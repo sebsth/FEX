@@ -69,6 +69,11 @@ private:
   const bool HostSupportsAVX256 {};
   const bool HostSupportsRPRES {};
   const bool HostSupportsAFP {};
+  const bool HostErrataNEPFalseDependency {};
+
+  bool HostSupportsSVE() const {
+    return HostSupportsSVE128 || HostSupportsSVE256;
+  }
 
   struct RestartOptions {
     enum class Control : uint64_t {
@@ -244,6 +249,18 @@ private:
   static ARMEmitter::SubRegSize ConvertSubRegSize248(const IR::IROp_Header* Op) {
     LOGMAN_THROW_A_FMT(Op->ElementSize != IR::OpSize::i8Bit, "Invalid size");
     return ConvertSubRegSize8(Op);
+  }
+
+  [[nodiscard]]
+  static ARMEmitter::SubRegSize ConvertSubRegSize48(const IR::IROp_Header* Op) {
+    LOGMAN_THROW_A_FMT(Op->ElementSize != IR::OpSize::i16Bit, "Invalid size");
+    return ConvertSubRegSize248(Op);
+  }
+
+  [[nodiscard]]
+  static ARMEmitter::SubRegSize ConvertSubRegSize24(const IR::IROp_Header* Op) {
+    LOGMAN_THROW_A_FMT(Op->ElementSize != IR::OpSize::i64Bit, "Invalid size");
+    return ConvertSubRegSize248(Op);
   }
 
   [[nodiscard]]

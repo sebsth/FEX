@@ -12,9 +12,10 @@
       "FLAGM2",
       "SVEBITPERM",
       "I8MM",
-      "DOTPROD"
+      "DOTPROD",
+      "SVE2_1"
     ],
-    "BinaryCacheVersion": 50
+    "BinaryCacheVersion": 55
   },
   "Instructions": {
     "vpshufb xmm0, xmm1, xmm2": {
@@ -1642,16 +1643,11 @@
         "lsl z16.d, p7/m, z16.d, z1.d"
       ]
     },
-    "vpdpbusd xmm0, xmm1, xmm2": {
+    "{vex} vpdpbusd xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 11,
       "Comment": [
-        "Map 2 0b01 0x50 128-bit",
-        "vpdpbusd xmm0, xmm1, xmm2",
-        "NASM only emits the EVEX encoding, hand encode the VEX form"
-      ],
-      "x86Insts": [
-        "db 0xc4, 0xe2, 0x71, 0x50, 0xc2"
+        "Map 2 0b01 0x50 128-bit"
       ],
       "ExpectedArm64ASM": [
         "uzp1 v2.8h, v17.8h, v18.8h",
@@ -1667,16 +1663,11 @@
         "add v16.4s, v16.4s, v2.4s"
       ]
     },
-    "vpdpbusd ymm0, ymm1, ymm2": {
+    "{vex} vpdpbusd ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 13,
       "Comment": [
-        "Map 2 0b01 0x50 256-bit",
-        "vpdpbusd ymm0, ymm1, ymm2",
-        "NASM only emits the EVEX encoding, hand encode the VEX form"
-      ],
-      "x86Insts": [
-        "db 0xc4, 0xe2, 0x75, 0x50, 0xc2"
+        "Map 2 0b01 0x50 256-bit"
       ],
       "ExpectedArm64ASM": [
         "uzp1 z2.h, z17.h, z18.h",
@@ -1694,16 +1685,11 @@
         "add z16.s, z16.s, z2.s"
       ]
     },
-    "vpdpbusds xmm0, xmm1, xmm2": {
+    "{vex} vpdpbusds xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 11,
       "Comment": [
-        "Map 2 0b01 0x51 128-bit",
-        "vpdpbusds xmm0, xmm1, xmm2",
-        "NASM only emits the EVEX encoding, hand encode the VEX form"
-      ],
-      "x86Insts": [
-        "db 0xc4, 0xe2, 0x71, 0x51, 0xc2"
+        "Map 2 0b01 0x51 128-bit"
       ],
       "ExpectedArm64ASM": [
         "uzp1 v2.8h, v17.8h, v18.8h",
@@ -1719,16 +1705,11 @@
         "sqadd v16.4s, v16.4s, v2.4s"
       ]
     },
-    "vpdpbusds ymm0, ymm1, ymm2": {
+    "{vex} vpdpbusds ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 13,
       "Comment": [
-        "Map 2 0b01 0x51 256-bit",
-        "vpdpbusds ymm0, ymm1, ymm2",
-        "NASM only emits the EVEX encoding, hand encode the VEX form"
-      ],
-      "x86Insts": [
-        "db 0xc4, 0xe2, 0x75, 0x51, 0xc2"
+        "Map 2 0b01 0x51 256-bit"
       ],
       "ExpectedArm64ASM": [
         "uzp1 z2.h, z17.h, z18.h",
@@ -1746,220 +1727,265 @@
         "sqadd z16.s, z16.s, z2.s"
       ]
     },
-    "db 0xc4, 0xe2, 0x73, 0x50, 0xc2; {vex} vpdpbssd xmm0, xmm1, xmm2": {
+    "{vex} vpdpbssd xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 11,
       "Comment": [
         "Map 2 0xf2 0b01 0x50 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 v2.8h, v17.8h, v18.8h",
+        "sxtl v3.8h, v2.8b",
+        "sxtl2 v2.8h, v2.16b",
+        "mul v2.8h, v3.8h, v2.8h",
+        "uzp2 v3.8h, v17.8h, v18.8h",
+        "sxtl v4.8h, v3.8b",
+        "sxtl2 v3.8h, v3.16b",
+        "mul v3.8h, v4.8h, v3.8h",
+        "saddlp v2.4s, v2.8h",
+        "sadalp v2.4s, v3.8h",
+        "add v16.4s, v16.4s, v2.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x77, 0x50, 0xc2 ; {vex} vpdpbssd ymm0, ymm1, ymm2": {
+    "{vex} vpdpbssd ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 13,
       "Comment": [
         "Map 2 0xf2 0b01 0x50 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 z2.h, z17.h, z18.h",
+        "sunpklo z3.h, z2.b",
+        "sunpkhi z2.h, z2.b",
+        "mul z2.h, z3.h, z2.h",
+        "uzp2 z3.h, z17.h, z18.h",
+        "sunpklo z4.h, z3.b",
+        "sunpkhi z3.h, z3.b",
+        "mul z3.h, z4.h, z3.h",
+        "mov z0.s, #0",
+        "sadalp z0.s, p7/m, z2.h",
+        "mov z2.d, z0.d",
+        "sadalp z2.s, p7/m, z3.h",
+        "add z16.s, z16.s, z2.s"
       ]
     },
-    "db 0xc4, 0xe2, 0x73, 0x51, 0xc2 ; {vex} vpdpbssds xmm0, xmm1, xmm2": {
+    "{vex} vpdpbssds xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 12,
       "Comment": [
         "Map 2 0xf2 0b01 0x51 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 v2.8h, v17.8h, v18.8h",
+        "sxtl v3.8h, v2.8b",
+        "sxtl2 v2.8h, v2.16b",
+        "mul v2.8h, v3.8h, v2.8h",
+        "uzp2 v3.8h, v17.8h, v18.8h",
+        "sxtl v4.8h, v3.8b",
+        "sxtl2 v3.8h, v3.16b",
+        "mul v3.8h, v4.8h, v3.8h",
+        "saddlp v2.4s, v2.8h",
+        "sadalp v2.4s, v3.8h",
+        "neg v2.4s, v2.4s",
+        "sqsub v16.4s, v16.4s, v2.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x77, 0x51, 0xc2 ; {vex} vpdpbssds ymm0, ymm1, ymm2": {
+    "{vex} vpdpbssds ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 14,
       "Comment": [
         "Map 2 0xf2 0b01 0x51 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 z2.h, z17.h, z18.h",
+        "sunpklo z3.h, z2.b",
+        "sunpkhi z2.h, z2.b",
+        "mul z2.h, z3.h, z2.h",
+        "uzp2 z3.h, z17.h, z18.h",
+        "sunpklo z4.h, z3.b",
+        "sunpkhi z3.h, z3.b",
+        "mul z3.h, z4.h, z3.h",
+        "mov z0.s, #0",
+        "sadalp z0.s, p7/m, z2.h",
+        "mov z2.d, z0.d",
+        "sadalp z2.s, p7/m, z3.h",
+        "neg z2.s, p7/m, z2.s",
+        "sqsub z16.s, z16.s, z2.s"
       ]
     },
-    "db 0xc4, 0xe2, 0x72, 0x50, 0xc2 ; {vex} vpdpbsud xmm0, xmm1, xmm2": {
+    "{vex} vpdpbsud xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 11,
       "Comment": [
         "Map 2 0xf3 0b01 0x50 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 v2.8h, v17.8h, v18.8h",
+        "sxtl v3.8h, v2.8b",
+        "uxtl2 v2.8h, v2.16b",
+        "mul v2.8h, v3.8h, v2.8h",
+        "uzp2 v3.8h, v17.8h, v18.8h",
+        "sxtl v4.8h, v3.8b",
+        "uxtl2 v3.8h, v3.16b",
+        "mul v3.8h, v4.8h, v3.8h",
+        "saddlp v2.4s, v2.8h",
+        "sadalp v2.4s, v3.8h",
+        "add v16.4s, v16.4s, v2.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x76, 0x50, 0xc2 ; {vex} vpdpbsud ymm0, ymm1, ymm2": {
+    "{vex} vpdpbsud ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 13,
       "Comment": [
         "Map 2 0xf3 0b01 0x50 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 z2.h, z17.h, z18.h",
+        "sunpklo z3.h, z2.b",
+        "uunpkhi z2.h, z2.b",
+        "mul z2.h, z3.h, z2.h",
+        "uzp2 z3.h, z17.h, z18.h",
+        "sunpklo z4.h, z3.b",
+        "uunpkhi z3.h, z3.b",
+        "mul z3.h, z4.h, z3.h",
+        "mov z0.s, #0",
+        "sadalp z0.s, p7/m, z2.h",
+        "mov z2.d, z0.d",
+        "sadalp z2.s, p7/m, z3.h",
+        "add z16.s, z16.s, z2.s"
       ]
     },
-    "db 0xc4, 0xe2, 0x72, 0x51, 0xc2 ; {vex} vpdpbsuds xmm0, xmm1, xmm2": {
+    "{vex} vpdpbsuds xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 11,
       "Comment": [
         "Map 2 0xf3 0b01 0x51 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 v2.8h, v17.8h, v18.8h",
+        "sxtl v3.8h, v2.8b",
+        "uxtl2 v2.8h, v2.16b",
+        "mul v2.8h, v3.8h, v2.8h",
+        "uzp2 v3.8h, v17.8h, v18.8h",
+        "sxtl v4.8h, v3.8b",
+        "uxtl2 v3.8h, v3.16b",
+        "mul v3.8h, v4.8h, v3.8h",
+        "saddlp v2.4s, v2.8h",
+        "sadalp v2.4s, v3.8h",
+        "sqadd v16.4s, v16.4s, v2.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x76, 0x51, 0xc2 ; {vex} vpdpbsuds ymm0, ymm1, ymm2": {
+    "{vex} vpdpbsuds ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 13,
       "Comment": [
         "Map 2 0xf3 0b01 0x51 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 z2.h, z17.h, z18.h",
+        "sunpklo z3.h, z2.b",
+        "uunpkhi z2.h, z2.b",
+        "mul z2.h, z3.h, z2.h",
+        "uzp2 z3.h, z17.h, z18.h",
+        "sunpklo z4.h, z3.b",
+        "uunpkhi z3.h, z3.b",
+        "mul z3.h, z4.h, z3.h",
+        "mov z0.s, #0",
+        "sadalp z0.s, p7/m, z2.h",
+        "mov z2.d, z0.d",
+        "sadalp z2.s, p7/m, z3.h",
+        "sqadd z16.s, z16.s, z2.s"
       ]
     },
-    "db 0xc4, 0xe2, 0x70, 0x50, 0xc2 ; {vex} vpdpbuud xmm0, xmm1, xmm2": {
+    "{vex} vpdpbuud xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 11,
       "Comment": [
         "Map 2 0b01 0x50 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 v2.8h, v17.8h, v18.8h",
+        "uxtl v3.8h, v2.8b",
+        "uxtl2 v2.8h, v2.16b",
+        "mul v2.8h, v3.8h, v2.8h",
+        "uzp2 v3.8h, v17.8h, v18.8h",
+        "uxtl v4.8h, v3.8b",
+        "uxtl2 v3.8h, v3.16b",
+        "mul v3.8h, v4.8h, v3.8h",
+        "saddlp v2.4s, v2.8h",
+        "sadalp v2.4s, v3.8h",
+        "add v16.4s, v16.4s, v2.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x74, 0x50, 0xc2 ; {vex} vpdpbuud ymm0, ymm1, ymm2": {
+    "{vex} vpdpbuud ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 13,
       "Comment": [
         "Map 2 0b01 0x50 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 z2.h, z17.h, z18.h",
+        "uunpklo z3.h, z2.b",
+        "uunpkhi z2.h, z2.b",
+        "mul z2.h, z3.h, z2.h",
+        "uzp2 z3.h, z17.h, z18.h",
+        "uunpklo z4.h, z3.b",
+        "uunpkhi z3.h, z3.b",
+        "mul z3.h, z4.h, z3.h",
+        "mov z0.s, #0",
+        "sadalp z0.s, p7/m, z2.h",
+        "mov z2.d, z0.d",
+        "sadalp z2.s, p7/m, z3.h",
+        "add z16.s, z16.s, z2.s"
       ]
     },
-    "db 0xc4, 0xe2, 0x70, 0x51, 0xc2; {vex} vpdpbuuds xmm0, xmm1, xmm2": {
+    "{vex} vpdpbuuds xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 11,
       "Comment": [
         "Map 2 0b01 0x51 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 v2.8h, v17.8h, v18.8h",
+        "uxtl v3.8h, v2.8b",
+        "uxtl2 v2.8h, v2.16b",
+        "mul v2.8h, v3.8h, v2.8h",
+        "uzp2 v3.8h, v17.8h, v18.8h",
+        "uxtl v4.8h, v3.8b",
+        "uxtl2 v3.8h, v3.16b",
+        "mul v3.8h, v4.8h, v3.8h",
+        "saddlp v2.4s, v2.8h",
+        "sadalp v2.4s, v3.8h",
+        "uqadd v16.4s, v16.4s, v2.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x74, 0x51, 0xc2 ; {vex} vpdpbuuds ymm0, ymm1, ymm2": {
+    "{vex} vpdpbuuds ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 13,
       "Comment": [
         "Map 2 0b01 0x51 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uzp1 z2.h, z17.h, z18.h",
+        "uunpklo z3.h, z2.b",
+        "uunpkhi z2.h, z2.b",
+        "mul z2.h, z3.h, z2.h",
+        "uzp2 z3.h, z17.h, z18.h",
+        "uunpklo z4.h, z3.b",
+        "uunpkhi z3.h, z3.b",
+        "mul z3.h, z4.h, z3.h",
+        "mov z0.s, #0",
+        "sadalp z0.s, p7/m, z2.h",
+        "mov z2.d, z0.d",
+        "sadalp z2.s, p7/m, z3.h",
+        "uqadd z16.s, z16.s, z2.s"
       ]
     },
-    "vpdpwssd xmm0, xmm1, xmm2": {
+    "{vex} vpdpwssd xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 4,
       "Comment": [
-        "Map 2 0b01 0x52 128-bit",
-        "vpdpwssd xmm0, xmm1, xmm2",
-        "NASM only emits the EVEX encoding, hand encode the VEX form"
-      ],
-      "x86Insts": [
-        "db 0xc4, 0xe2, 0x71, 0x52, 0xc2"
+        "Map 2 0b01 0x52 128-bit"
       ],
       "ExpectedArm64ASM": [
         "smull v2.4s, v17.4h, v18.4h",
@@ -1968,16 +1994,11 @@
         "add v16.4s, v16.4s, v2.4s"
       ]
     },
-    "vpdpwssd ymm0, ymm1, ymm2": {
+    "{vex} vpdpwssd ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 11,
       "Comment": [
-        "Map 2 0b01 0x52 256-bit",
-        "vpdpwssd ymm0, ymm1, ymm2",
-        "NASM only emits the EVEX encoding, hand encode the VEX form"
-      ],
-      "x86Insts": [
-        "db 0xc4, 0xe2, 0x75, 0x52, 0xc2"
+        "Map 2 0b01 0x52 256-bit"
       ],
       "ExpectedArm64ASM": [
         "smullb z0.s, z17.h, z18.h",
@@ -1993,16 +2014,11 @@
         "add z16.s, z16.s, z2.s"
       ]
     },
-    "vpdpwssds xmm0, xmm1, xmm2": {
+    "{vex} vpdpwssds xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 5,
       "Comment": [
-        "Map 2 0b01 0x53 128-bit",
-        "vpdpwssds xmm0, xmm1, xmm2",
-        "NASM only emits the EVEX encoding, hand encode the VEX form"
-      ],
-      "x86Insts": [
-        "db 0xc4, 0xe2, 0x71, 0x53, 0xc2"
+        "Map 2 0b01 0x53 128-bit"
       ],
       "ExpectedArm64ASM": [
         "smull v2.4s, v17.4h, v18.4h",
@@ -2012,16 +2028,11 @@
         "sqsub v16.4s, v16.4s, v2.4s"
       ]
     },
-    "vpdpwssds ymm0, ymm1, ymm2": {
+    "{vex} vpdpwssds ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 12,
       "Comment": [
-        "Map 2 0b01 0x53 256-bit",
-        "vpdpwssds ymm0, ymm1, ymm2",
-        "NASM only emits the EVEX encoding, hand encode the VEX form"
-      ],
-      "x86Insts": [
-        "db 0xc4, 0xe2, 0x75, 0x53, 0xc2"
+        "Map 2 0b01 0x53 256-bit"
       ],
       "ExpectedArm64ASM": [
         "smullb z0.s, z17.h, z18.h",
@@ -2120,7 +2131,7 @@
         "ld1rqb {z16.b}, p7/z, [x4]"
       ]
     },
-    "db 0xc4, 0xe2, 0x7a, 0x72, 0xd4 ; {vex} vcvtneps2bf16 xmm2, xmm4": {
+    "{vex} vcvtneps2bf16 xmm2, xmm4": {
       "ExpectedInstructionCount": 1,
       "Comment": [
         "Map 2 0b01 0x72 128-bit"
@@ -2129,7 +2140,7 @@
         "bfcvtn v18.4h, v20.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x7e, 0x72, 0xdc ; {vex} vcvtneps2bf16 xmm3, ymm4": {
+    "{vex} vcvtneps2bf16 xmm3, ymm4": {
       "ExpectedInstructionCount": 5,
       "Comment": [
         "Map 2 0b01 0x72 256-bit"
@@ -5034,7 +5045,7 @@
         "mov z16.d, z0.d"
       ]
     },
-    "db 0xc4, 0xe2, 0x78, 0xb0, 0x00 ; vcvtneoph2ps xmm0, [rax]": {
+    "vcvtneoph2ps xmm0, [rax]": {
       "ExpectedInstructionCount": 3,
       "Comment": [
         "Map 2 0b00 0xb0 128-bit"
@@ -5045,7 +5056,7 @@
         "fcvtl v16.4s, v2.4h"
       ]
     },
-    "db 0xc4, 0xe2, 0x7c, 0xb0, 0x00 ; vcvtneoph2ps ymm0, [rax]": {
+    "vcvtneoph2ps ymm0, [rax]": {
       "ExpectedInstructionCount": 4,
       "Comment": [
         "Map 2 0b00 0xb0 256-bit"
@@ -5057,7 +5068,7 @@
         "fcvtlt z16.s, p7/m, z16.h"
       ]
     },
-    "db 0xc4, 0xe2, 0x79, 0xb0, 0x00 ; vcvtneeph2ps xmm0, [rax]": {
+    "vcvtneeph2ps xmm0, [rax]": {
       "ExpectedInstructionCount": 3,
       "Comment": [
         "Map 2 0b01 0xb0 128-bit"
@@ -5068,7 +5079,7 @@
         "fcvtl v16.4s, v2.4h"
       ]
     },
-    "db 0xc4, 0xe2, 0x7d, 0xb0, 0x00 ; vcvtneeph2ps ymm0, [rax]": {
+    "vcvtneeph2ps ymm0, [rax]": {
       "ExpectedInstructionCount": 4,
       "Comment": [
         "Map 2 0b01 0xb0 256-bit"
@@ -5080,7 +5091,7 @@
         "fcvtlt z16.s, p7/m, z16.h"
       ]
     },
-    "db 0xc4, 0xe2, 0x7b, 0xb0, 0x00 ; vcvtneobf162ps xmm0, [rax]": {
+    "vcvtneobf162ps xmm0, [rax]": {
       "ExpectedInstructionCount": 3,
       "Comment": [
         "Map 2 0b10 0xb0 128-bit"
@@ -5091,7 +5102,7 @@
         "shl v16.4s, v2.4s, #16"
       ]
     },
-    "db 0xc4, 0xe2, 0x7f, 0xb0, 0x00 ; vcvtneobf162ps ymm0, [rax]": {
+    "vcvtneobf162ps ymm0, [rax]": {
       "ExpectedInstructionCount": 3,
       "Comment": [
         "Map 2 0b10 0xb0 256-bit"
@@ -5102,7 +5113,7 @@
         "lsl z16.s, z2.s, #16"
       ]
     },
-    "db 0xc4, 0xe2, 0x7a, 0xb0, 0x00 ; vcvtneebf162ps xmm0, [rax]": {
+    "vcvtneebf162ps xmm0, [rax]": {
       "ExpectedInstructionCount": 2,
       "Comment": [
         "Map 2 0b11 0xb0 128-bit"
@@ -5112,7 +5123,7 @@
         "shl v16.4s, v2.4s, #16"
       ]
     },
-    "db 0xc4, 0xe2, 0x7e, 0xb0, 0x00 ; vcvtneebf162ps ymm0, [rax]": {
+    "vcvtneebf162ps ymm0, [rax]": {
       "ExpectedInstructionCount": 2,
       "Comment": [
         "Map 2 0b11 0xb0 256-bit"
@@ -5122,7 +5133,7 @@
         "lsl z16.s, z2.s, #16"
       ]
     },
-    "db 0xc4, 0xe2, 0x79, 0xb1, 0x00 ; vbcstnesh2ps xmm0, [rax]": {
+    "vbcstnesh2ps xmm0, [rax]": {
       "ExpectedInstructionCount": 3,
       "Comment": [
         "Map 2 0b01 0xb1 128-bit"
@@ -5133,7 +5144,7 @@
         "dup v16.4s, v2.s[0]"
       ]
     },
-    "db 0xc4, 0xe2, 0x7d, 0xb1, 0x00 ; vbcstnesh2ps ymm0, [rax]": {
+    "vbcstnesh2ps ymm0, [rax]": {
       "ExpectedInstructionCount": 3,
       "Comment": [
         "Map 2 0b01 0xb1 256-bit"
@@ -5144,7 +5155,7 @@
         "mov z16.s, s2"
       ]
     },
-    "db 0xc4, 0xe2, 0x7a, 0xb1, 0x00 ; vbcstnebf162ps xmm0, [rax]": {
+    "vbcstnebf162ps xmm0, [rax]": {
       "ExpectedInstructionCount": 3,
       "Comment": [
         "Map 2 0b10 0xb1 128-bit"
@@ -5155,7 +5166,7 @@
         "dup v16.4s, v2.s[0]"
       ]
     },
-    "db 0xc4, 0xe2, 0x7e, 0xb1, 0x00 ; vbcstnebf162ps ymm0, [rax]": {
+    "vbcstnebf162ps ymm0, [rax]": {
       "ExpectedInstructionCount": 3,
       "Comment": [
         "Map 2 0b10 0xb1 256-bit"
@@ -5166,68 +5177,58 @@
         "mov z16.s, s2"
       ]
     },
-    "vpmadd52luq xmm0, xmm1, xmm2": {
-      "ExpectedInstructionCount": 8,
+    "{vex} vpmadd52luq xmm0, xmm1, xmm2": {
+      "ExpectedInstructionCount": 5,
       "Comment": [
         "Map 2 0b01 0xb4 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "movi v2.16b, #0xff",
+        "ushr v2.2d, v2.2d, #12",
+        "mul z3.d, z17.d, z18.d",
+        "and v2.16b, v3.16b, v2.16b",
+        "add v16.2d, v16.2d, v2.2d"
       ]
     },
-    "vpmadd52luq ymm0, ymm1, ymm2": {
-      "ExpectedInstructionCount": 8,
+    "{vex} vpmadd52luq ymm0, ymm1, ymm2": {
+      "ExpectedInstructionCount": 5,
       "Comment": [
         "Map 2 0b01 0xb4 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "mov z2.b, #-1",
+        "lsr z2.d, z2.d, #12",
+        "mul z3.d, z17.d, z18.d",
+        "and z2.d, z3.d, z2.d",
+        "add z16.d, z16.d, z2.d"
       ]
     },
-    "vpmadd52huq xmm0, xmm1, xmm2": {
-      "ExpectedInstructionCount": 8,
+    "{vex} vpmadd52huq xmm0, xmm1, xmm2": {
+      "ExpectedInstructionCount": 6,
       "Comment": [
         "Map 2 0b01 0xb5 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "movi v2.16b, #0xff",
+        "ushr v2.2d, v2.2d, #12",
+        "shl v3.2d, v17.2d, #12",
+        "and v2.16b, v18.16b, v2.16b",
+        "umulh z2.d, p6/m, z2.d, z3.d",
+        "add v16.2d, v16.2d, v2.2d"
       ]
     },
-    "vpmadd52huq ymm0, ymm1, ymm2": {
-      "ExpectedInstructionCount": 8,
+    "{vex} vpmadd52huq ymm0, ymm1, ymm2": {
+      "ExpectedInstructionCount": 6,
       "Comment": [
         "Map 2 0b01 0xb5 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "mov z2.b, #-1",
+        "lsr z2.d, z2.d, #12",
+        "lsl z3.d, z17.d, #12",
+        "and z2.d, z18.d, z2.d",
+        "umulh z2.d, z3.d, z2.d",
+        "add z16.d, z16.d, z2.d"
       ]
     },
     "vfmaddsub231ps xmm0, xmm1, xmm2": {
@@ -5330,208 +5331,226 @@
         "fmla z16.d, p7/m, z17.d, z18.d"
       ]
     },
-    "db 0xc4, 0xe2, 0x72, 0xd2, 0xc2 ; {vex} vpdpwsud xmm0, xmm1, xmm2": {
+    "{vex} vpdpwsud xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 8,
       "Comment": [
         "Map 2 0xf3 0b01 0xd2 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "sxtl v2.4s, v17.4h",
+        "uxtl v3.4s, v18.4h",
+        "mul v2.4s, v2.4s, v3.4s",
+        "sxtl2 v3.4s, v17.8h",
+        "uxtl2 v4.4s, v18.8h",
+        "mul v3.4s, v3.4s, v4.4s",
+        "addp v2.4s, v2.4s, v3.4s",
+        "add v16.4s, v16.4s, v2.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x76, 0xd2, 0xc2 ; {vex} vpdpwsud ymm0, ymm1, ymm2": {
+    "{vex} vpdpwsud ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 11,
       "Comment": [
         "Map 2 0xf3 0b01 0xd2 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "sunpklo z2.s, z17.h",
+        "uunpklo z3.s, z18.h",
+        "mul z2.s, z2.s, z3.s",
+        "sunpkhi z3.s, z17.h",
+        "uunpkhi z4.s, z18.h",
+        "mul z3.s, z3.s, z4.s",
+        "addp z2.s, p7/m, z2.s, z3.s",
+        "uzp2 z1.s, z2.s, z2.s",
+        "uzp1 z2.s, z2.s, z2.s",
+        "splice z2.d, p6, z2.d, z1.d",
+        "add z16.s, z16.s, z2.s"
       ]
     },
-    "db 0xc4, 0xe2, 0x72, 0xd3, 0xc2 ; {vex} vpdpwsuds xmm0, xmm1, xmm2": {
+    "{vex} vpdpwsuds xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 8,
       "Comment": [
         "Map 2 0xf3 0b01 0xd3 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "sxtl v2.4s, v17.4h",
+        "uxtl v3.4s, v18.4h",
+        "mul v2.4s, v2.4s, v3.4s",
+        "sxtl2 v3.4s, v17.8h",
+        "uxtl2 v4.4s, v18.8h",
+        "mul v3.4s, v3.4s, v4.4s",
+        "addp v2.4s, v2.4s, v3.4s",
+        "sqadd v16.4s, v16.4s, v2.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x76, 0xd3, 0xc2 ; {vex} vpdpwsuds ymm0, ymm1, ymm2": {
+    "{vex} vpdpwsuds ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 11,
       "Comment": [
         "Map 2 0xf3 0b01 0xd3 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "sunpklo z2.s, z17.h",
+        "uunpklo z3.s, z18.h",
+        "mul z2.s, z2.s, z3.s",
+        "sunpkhi z3.s, z17.h",
+        "uunpkhi z4.s, z18.h",
+        "mul z3.s, z3.s, z4.s",
+        "addp z2.s, p7/m, z2.s, z3.s",
+        "uzp2 z1.s, z2.s, z2.s",
+        "uzp1 z2.s, z2.s, z2.s",
+        "splice z2.d, p6, z2.d, z1.d",
+        "sqadd z16.s, z16.s, z2.s"
       ]
     },
-    "db 0xc4, 0xe2, 0x71, 0xd2, 0xc2 ; {vex} vpdpwusd xmm0, xmm1, xmm2": {
+    "{vex} vpdpwusd xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 8,
       "Comment": [
         "Map 2 0x66 0b01 0xd2 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uxtl v2.4s, v17.4h",
+        "sxtl v3.4s, v18.4h",
+        "mul v2.4s, v2.4s, v3.4s",
+        "uxtl2 v3.4s, v17.8h",
+        "sxtl2 v4.4s, v18.8h",
+        "mul v3.4s, v3.4s, v4.4s",
+        "addp v2.4s, v2.4s, v3.4s",
+        "add v16.4s, v16.4s, v2.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x75, 0xd2, 0xc2 ; {vex} vpdpwusd ymm0, ymm1, ymm2": {
+    "{vex} vpdpwusd ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 11,
       "Comment": [
         "Map 2 0x66 0b01 0xd2 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uunpklo z2.s, z17.h",
+        "sunpklo z3.s, z18.h",
+        "mul z2.s, z2.s, z3.s",
+        "uunpkhi z3.s, z17.h",
+        "sunpkhi z4.s, z18.h",
+        "mul z3.s, z3.s, z4.s",
+        "addp z2.s, p7/m, z2.s, z3.s",
+        "uzp2 z1.s, z2.s, z2.s",
+        "uzp1 z2.s, z2.s, z2.s",
+        "splice z2.d, p6, z2.d, z1.d",
+        "add z16.s, z16.s, z2.s"
       ]
     },
-    "db 0xc4, 0xe2, 0x71, 0xd3, 0xc2 ; {vex} vpdpwusds xmm0, xmm1, xmm2": {
+    "{vex} vpdpwusds xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 8,
       "Comment": [
         "Map 2 0x66 0b01 0xd3 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uxtl v2.4s, v17.4h",
+        "sxtl v3.4s, v18.4h",
+        "mul v2.4s, v2.4s, v3.4s",
+        "uxtl2 v3.4s, v17.8h",
+        "sxtl2 v4.4s, v18.8h",
+        "mul v3.4s, v3.4s, v4.4s",
+        "addp v2.4s, v2.4s, v3.4s",
+        "sqadd v16.4s, v16.4s, v2.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x75, 0xd3, 0xc2 ; {vex} vpdpwusds ymm0, ymm1, ymm2": {
+    "{vex} vpdpwusds ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 11,
       "Comment": [
         "Map 2 0x66 0b01 0xd3 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "uunpklo z2.s, z17.h",
+        "sunpklo z3.s, z18.h",
+        "mul z2.s, z2.s, z3.s",
+        "uunpkhi z3.s, z17.h",
+        "sunpkhi z4.s, z18.h",
+        "mul z3.s, z3.s, z4.s",
+        "addp z2.s, p7/m, z2.s, z3.s",
+        "uzp2 z1.s, z2.s, z2.s",
+        "uzp1 z2.s, z2.s, z2.s",
+        "splice z2.d, p6, z2.d, z1.d",
+        "sqadd z16.s, z16.s, z2.s"
       ]
     },
-    "db 0xc4, 0xe2, 0x70, 0xd2, 0xc2 ; {vex} vpdpwuud xmm0, xmm1, xmm2": {
+    "{vex} vpdpwuud xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 4,
       "Comment": [
         "Map 2 0b01 0xd2 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "umull v2.4s, v17.4h, v18.4h",
+        "umull2 v3.4s, v17.8h, v18.8h",
+        "addp v2.4s, v2.4s, v3.4s",
+        "add v16.4s, v16.4s, v2.4s"
       ]
     },
-    "db 0xc4, 0xe2, 0x74, 0xd2, 0xc2 ; {vex} vpdpwuud ymm0, ymm1, ymm2": {
+    "{vex} vpdpwuud ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 11,
       "Comment": [
         "Map 2 0b01 0xd2 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "umullb z0.s, z17.h, z18.h",
+        "umullt z1.s, z17.h, z18.h",
+        "zip1 z2.s, z0.s, z1.s",
+        "umullb z0.s, z17.h, z18.h",
+        "umullt z1.s, z17.h, z18.h",
+        "zip2 z3.s, z0.s, z1.s",
+        "addp z2.s, p7/m, z2.s, z3.s",
+        "uzp2 z1.s, z2.s, z2.s",
+        "uzp1 z2.s, z2.s, z2.s",
+        "splice z2.d, p6, z2.d, z1.d",
+        "add z16.s, z16.s, z2.s"
       ]
     },
-    "db 0xc4, 0xe2, 0x70, 0xd3, 0xc2 ; {vex} vpdpwuuds xmm0, xmm1, xmm2": {
+    "{vex} vpdpwuuds xmm0, xmm1, xmm2": {
       "x86InstructionCount": 1,
       "ExpectedInstructionCount": 8,
       "Comment": [
         "Map 2 0b01 0xd3 128-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "umull v2.4s, v17.4h, v18.4h",
+        "umull2 v3.4s, v17.8h, v18.8h",
+        "uxtl v4.2d, v16.2s",
+        "uxtl2 v5.2d, v16.4s",
+        "uadalp v4.2d, v2.4s",
+        "uadalp v5.2d, v3.4s",
+        "uqxtn v16.2s, v4.2d",
+        "uqxtn2 v16.4s, v5.2d"
       ]
     },
-    "db 0xc4, 0xe2, 0x74, 0xd3, 0xc2 ; {vex} vpdpwuuds ymm0, ymm1, ymm2": {
+    "{vex} vpdpwuuds ymm0, ymm1, ymm2": {
       "x86InstructionCount": 1,
-      "ExpectedInstructionCount": 8,
+      "ExpectedInstructionCount": 15,
       "Comment": [
         "Map 2 0b01 0xd3 256-bit"
       ],
       "ExpectedArm64ASM": [
-        "mov w20, #0x10000",
-        "mov w21, #0x10000",
-        "str x21, [x28, #24]",
-        "mov w0, #0x401",
-        "str x0, [x28, #1296]",
-        "str x20, [x28, #1304]",
-        "ldr x0, [x28, #2808]",
-        "br x0"
+        "umullb z0.s, z17.h, z18.h",
+        "umullt z1.s, z17.h, z18.h",
+        "zip1 z2.s, z0.s, z1.s",
+        "umullb z0.s, z17.h, z18.h",
+        "umullt z1.s, z17.h, z18.h",
+        "zip2 z3.s, z0.s, z1.s",
+        "uunpklo z4.d, z16.s",
+        "uunpkhi z5.d, z16.s",
+        "uadalp z4.d, p7/m, z2.s",
+        "uadalp z5.d, p7/m, z3.s",
+        "uqxtnb z1.s, z5.d",
+        "uzp1 z1.s, z1.s, z1.s",
+        "uqxtnb z16.s, z4.d",
+        "uzp1 z16.s, z16.s, z16.s",
+        "splice z16.s, p6, z16.s, z1.s"
       ]
     },
     "vaesimc xmm0, xmm1": {
@@ -6048,6 +6067,694 @@
       "ExpectedArm64ASM": [
         "ldr x20, [x6]",
         "lsr x4, x20, x7"
+      ]
+    },
+    "cmpoxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE0 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, vs",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpoxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE0 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, vs",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpnoxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE1 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, vc",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpnoxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE1 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, vc",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpbxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE2 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, lo",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpbxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE2 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, lo",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpnbxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE3 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, hs",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpnbxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE3 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, hs",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpzxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE4 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, eq",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpzxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE4 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, eq",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpnzxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE5 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, ne",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpnzxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE5 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, ne",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpbexadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE6 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, ls",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpbexadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE6 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, ls",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpnbexadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE7 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, hi",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpnbexadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE7 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, hi",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpsxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE8 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, mi",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpsxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE8 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, mi",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpnsxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE9 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, pl",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpnsxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xE9 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, pl",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmppxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 18,
+      "Comment": [
+        "Map 2 0x66 0b01 0xEA 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "sub w2, w1, w21",
+        "eor w2, w2, w2, lsr #4",
+        "eor w2, w2, w2, lsr #2",
+        "eor w2, w2, w2, lsr #1",
+        "tst w2, #0x1",
+        "csel w2, w22, wzr, eq",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x28",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmppxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 16,
+      "Comment": [
+        "Map 2 0x66 0b01 0xEA 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "sub w2, w1, w6",
+        "eor w2, w2, w2, lsr #4",
+        "eor w2, w2, w2, lsr #2",
+        "eor w2, w2, w2, lsr #1",
+        "tst w2, #0x1",
+        "csel x2, x7, xzr, eq",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x28",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpnpxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 18,
+      "Comment": [
+        "Map 2 0x66 0b01 0xEB 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "sub w2, w1, w21",
+        "eor w2, w2, w2, lsr #4",
+        "eor w2, w2, w2, lsr #2",
+        "eor w2, w2, w2, lsr #1",
+        "tst w2, #0x1",
+        "csel w2, w22, wzr, ne",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x28",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpnpxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 16,
+      "Comment": [
+        "Map 2 0x66 0b01 0xEB 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "sub w2, w1, w6",
+        "eor w2, w2, w2, lsr #4",
+        "eor w2, w2, w2, lsr #2",
+        "eor w2, w2, w2, lsr #1",
+        "tst w2, #0x1",
+        "csel x2, x7, xzr, ne",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x28",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmplxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xEC 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, lt",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmplxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xEC 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, lt",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpnlxadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xED 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, ge",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpnlxadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xED 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, ge",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmplexadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xEE 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, le",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmplexadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xEE 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, le",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
+      ]
+    },
+    "cmpnlexadd [eax], ebx, ecx": {
+      "ExpectedInstructionCount": 14,
+      "Comment": [
+        "Map 2 0x66 0b01 0xEF 32-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "mov w20, w4",
+        "mov w21, w6",
+        "mov w22, w7",
+        "ldr w1, [x20]",
+        "mov w3, w1",
+        "cmp w1, w21",
+        "csel w2, w22, wzr, gt",
+        "add w2, w1, w2",
+        "casal w1, w2, [x20]",
+        "sub w3, w1, w3",
+        "cbnz w3, #-0x18",
+        "mov w6, w1",
+        "eor x27, x6, x21",
+        "subs w26, w6, w21"
+      ]
+    },
+    "cmpnlexadd [rax], rbx, rcx": {
+      "ExpectedInstructionCount": 12,
+      "Comment": [
+        "Map 2 0x66 0b01 0xEF 64-bit"
+      ],
+      "ExpectedArm64ASM": [
+        "ldr x1, [x4]",
+        "mov x3, x1",
+        "cmp x1, x6",
+        "csel x2, x7, xzr, gt",
+        "add x2, x1, x2",
+        "casal x1, x2, [x4]",
+        "sub x3, x1, x3",
+        "cbnz x3, #-0x18",
+        "mov x20, x1",
+        "eor x27, x20, x6",
+        "subs x26, x20, x6",
+        "mov x6, x20"
       ]
     }
   }

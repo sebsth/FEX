@@ -10,7 +10,7 @@
       "FLAGM2",
       "MOPS"
     ],
-    "BinaryCacheVersion": 50
+    "BinaryCacheVersion": 55
   },
   "Instructions": {
     "add bl, cl": {
